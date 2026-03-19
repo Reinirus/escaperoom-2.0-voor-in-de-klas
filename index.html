@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape Room Mediawijsheid - Versie 2</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --card: rgba(17, 24, 39, 0.96);
+      --card2: #1f2937;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --accent: #38bdf8;
+      --accent2: #a78bfa;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 { margin-top: 0; }
+
+    .title {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: var(--card2);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--accent);
+      font-size: 1.35rem;
+      margin-top: 4px;
+    }
+
+    .question-title {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .answers {
+      display: grid;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.75; cursor: default; }
+
+    .answer-btn {
+      background: #334155;
+      color: white;
+      text-align: left;
+    }
+
+    .answer-btn.correct { background: rgba(22, 163, 74, 0.24); border: 1px solid var(--good); }
+    .answer-btn.wrong { background: rgba(220, 38, 38, 0.24); border: 1px solid var(--bad); }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      font-weight: bold;
+    }
+
+    .secondary {
+      background: #334155;
+      color: white;
+    }
+
+    .warning {
+      background: #7c2d12;
+      color: white;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      line-height: 1.5;
+    }
+
+    .feedback.good { background: rgba(22,163,74,0.15); border: 1px solid rgba(22,163,74,0.45); }
+    .feedback.bad { background: rgba(220,38,38,0.15); border: 1px solid rgba(220,38,38,0.45); }
+    .feedback.info { background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.45); }
+    .feedback.warn { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.45); }
+
+    .hidden { display: none; }
+
+    .tag {
+      display: inline-block;
+      background: rgba(167,139,250,0.2);
+      border: 1px solid rgba(167,139,250,0.35);
+      border-radius: 999px;
+      padding: 6px 10px;
+      margin-right: 8px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .code-box {
+      background: #020617;
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.4rem;
+      text-align: center;
+      letter-spacing: 3px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .small {
+      font-size: 0.96rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #64748b;
+      background: #0f172a;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .certificate {
+      border: 3px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(167,139,250,0.12));
+      text-align: center;
+    }
+
+    .certificate h3 {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+
+    .certificate-name {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 16px 0;
+      color: #fff;
+    }
+
+    .lockbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .lock {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #334155;
+    }
+
+    .lock.open {
+      background: rgba(22,163,74,0.22);
+      border: 1px solid rgba(22,163,74,0.5);
+    }
+
+    @media (max-width: 750px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .title { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" id="startScreen">
+      <h1 class="title">Escape Room Mediawijsheid</h1>
+      <p class="subtitle">
+        Jij zit vast in de digitale kluis. Alleen slimme online keuzes helpen je eruit.
+        Beantwoord 20 vragen, open 4 digitale sloten en los daarna de eindmissie op.
+      </p>
+      <div>
+        <span class="tag">20 vragen</span>
+        <span class="tag">4 levels</span>
+        <span class="tag">Timer</span>
+        <span class="tag">Hints</span>
+        <span class="tag">Eindcertificaat</span>
+      </div>
+      <div class="feedback info">
+        <strong>Opdracht:</strong> werk veilig, denk na en laat zien dat jij mediawijs bent.
+      </div>
+      <label for="playerName"><strong>Naam leerling</strong></label>
+      <input type="text" id="playerName" placeholder="Typ hier je naam" maxlength="30" />
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="primary" onclick="startGame()">Start de escape room</button>
+        <button class="secondary" onclick="toggleSound()" id="soundBtn">Geluid: aan</button>
+      </div>
+    </div>
+
+    <div id="gameScreen" class="hidden">
+      <div class="card">
+        <div class="stats">
+          <div class="stat">Vraag<strong id="progressText">1 / 20</strong></div>
+          <div class="stat">Score<strong id="scoreText">0</strong></div>
+          <div class="stat">Sleutels<strong id="keysText">0</strong></div>
+          <div class="stat">Level<strong id="levelText">1 / 4</strong></div>
+          <div class="stat">Tijd<strong id="timerText">15:00</strong></div>
+        </div>
+        <div class="lockbar" id="lockBar">
+          <div class="lock" id="lock1">Slot 1</div>
+          <div class="lock" id="lock2">Slot 2</div>
+          <div class="lock" id="lock3">Slot 3</div>
+          <div class="lock" id="lock4">Slot 4</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="question-title" id="questionTitle">Vraag 1</h2>
+        <p class="question-text" id="questionText"></p>
+        <div class="answers" id="answersContainer"></div>
+        <div id="feedbackBox" class="feedback hidden"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button class="secondary hidden" id="nextBtn" onclick="nextQuestion()">Volgende vraag</button>
+          <button class="secondary" onclick="showHint()">Hint</button>
+          <button class="warning" onclick="resetGame()">Opnieuw</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="levelScreen" class="hidden">
+      <div class="card">
+        <h2 id="levelTitle">Slot geopend</h2>
+        <p class="subtitle" id="levelMessage"></p>
+        <div class="feedback good">
+          Goed gewerkt. Je hebt een digitaal slot geopend.
+        </div>
+        <button class="primary" onclick="continueAfterLevel()">Ga verder</button>
+      </div>
+    </div>
+
+    <div id="challengeScreen" class="hidden">
+      <div class="card">
+        <h2>Laatste missie: kraak de eindcode</h2>
+        <p class="subtitle">
+          Je hebt alle vragen gedaan. Nu komt de eindtest. Kijk goed welke situaties veilig zijn.
+        </p>
+        <div class="feedback warn">
+          <strong>Opdracht:</strong> hieronder staan 8 situaties. Typ alleen de nummers van de <strong>veilige</strong> situaties in. Zet de cijfers achter elkaar. Geen spaties.
+        </div>
+        <div class="grid-2">
+          <div class="card" style="margin:0; background:#0f172a;">
+            <h3>Situaties</h3>
+            <p>1. Je deelt je wachtwoord met je vriend.</p>
+            <p>2. Je controleert eerst of nieuws echt is.</p>
+            <p>3. Je klikt op een onbekende link.</p>
+            <p>4. Je vraagt toestemming voor een foto online.</p>
+            <p>5. Je gebruikt overal hetzelfde wachtwoord.</p>
+            <p>6. Je blokkeert iemand die blijft pesten.</p>
+            <p>7. Je gelooft een AI-foto direct.</p>
+            <p>8. Je denkt na voor je iets plaatst.</p>
+          </div>
+          <div class="card" style="margin:0; background:#0f172a;">
+            <h3>Jouw antwoord</h3>
+            <input type="text" id="challengeInput" placeholder="Bijvoorbeeld 2468" maxlength="8" />
+            <button class="primary" onclick="checkChallenge()">Controleer</button>
+            <div id="challengeFeedback" class="feedback hidden" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="endScreen" class="hidden">
+      <div class="card">
+        <h2>Gefeliciteerd. Jij bent ontsnapt.</h2>
+        <p class="subtitle">Jij hebt laten zien dat je slim en veilig met internet kunt omgaan.</p>
+        <div class="stats">
+          <div class="stat">Naam<strong id="finalName">-</strong></div>
+          <div class="stat">Score<strong id="finalScore">0 / 20</strong></div>
+          <div class="stat">Sleutels<strong id="finalKeys">0</strong></div>
+          <div class="stat">Tijd over<strong id="finalTime">00:00</strong></div>
+        </div>
+        <div class="feedback good">
+          <strong>Jouw eindcode</strong>
+          <div class="code-box" id="finalCode">MEDIA-2468</div>
+        </div>
+      </div>
+
+      <div class="card certificate">
+        <h3>Certificaat Mediawijsheid</h3>
+        <p>Dit certificaat is behaald door</p>
+        <div class="certificate-name" id="certificateName">Leerling</div>
+        <p>voor het succesvol afronden van de Escape Room Mediawijsheid.</p>
+        <p class="small">Onderdeel: veilig internet, nepnieuws, privacy, online gedrag en AI.</p>
+        <button class="primary" onclick="window.print()">Print certificaat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { question: "Iemand die je niet kent vraagt via Snapchat om je adres. Wat doe je?", answers: ["Ik stuur mijn adres.", "Ik geef een deel van mijn adres.", "Ik geef niets en blokkeer of meld het.", "Ik vraag eerst zijn adres."], correct: 2, explanation: "Deel geen privégegevens met onbekenden.", hint: "Denk aan je privacy." },
+      { question: "Wat is een sterk wachtwoord?", answers: ["12345678", "Mijnnaam2009", "Welkom01", "Zon!Fiets8Boom#"], correct: 3, explanation: "Een sterk wachtwoord is lang en gebruikt verschillende tekens.", hint: "Kies het wachtwoord dat het minst voorspelbaar is." },
+      { question: "Je ziet een heftig nieuwsbericht op social media. Wat is slim?", answers: ["Meteen delen.", "Controleren of echte bronnen dit ook melden.", "Alleen de titel lezen.", "Direct geloven."], correct: 1, explanation: "Check nieuws altijd bij betrouwbare bronnen.", hint: "Eerst checken, dan pas geloven." },
+      { question: "Een klasgenoot wordt online uitgelachen. Wat is mediawijs?", answers: ["Meedoen.", "Een screenshot maken en niks doen.", "Stop zeggen, niet meedoen en hulp halen.", "Doorsturen naar anderen."], correct: 2, explanation: "Niet meedoen en hulp halen helpt het meest.", hint: "Help, maak het niet erger." },
+      { question: "Wat betekent privacy?", answers: ["Iedereen mag alles van jou weten.", "Jouw persoonlijke gegevens worden beschermd.", "Je hebt nooit een wachtwoord nodig.", "Je bent altijd anoniem."], correct: 1, explanation: "Privacy beschermt persoonlijke gegevens.", hint: "Denk aan gegevens die van jou zijn." },
+      { question: "Je krijgt een mail: je hebt een prijs gewonnen. Klik hier. Wat doe je?", answers: ["Meteen klikken.", "Doorsturen.", "Niet klikken en eerst controleren.", "Je gegevens invullen."], correct: 2, explanation: "Dit kan phishing zijn. Eerst controleren.", hint: "Onverwachte prijzen zijn vaak verdacht." },
+      { question: "Wat doe je voordat je een foto van iemand online zet?", answers: ["Niks vragen.", "Toestemming vragen.", "Alleen snel posten.", "Wachten tot morgen."], correct: 1, explanation: "Vraag toestemming voor je iets deelt.", hint: "De ander moet akkoord zijn." },
+      { question: "Wat is phishing?", answers: ["Vissen in een spel.", "Proberen jouw gegevens te stelen via nepberichten.", "Een telefoonupdate.", "Een veilige site."], correct: 1, explanation: "Phishing is online oplichting.", hint: "Het gaat om nep en stelen van gegevens." },
+      { question: "Je ziet online een perfecte foto. Wat moet je weten?", answers: ["Die is altijd echt.", "Die kan bewerkt of gemaakt zijn met AI.", "Alleen beroemdheden gebruiken filters.", "Foto’s liegen nooit."], correct: 1, explanation: "Beelden kunnen nep of bewerkt zijn.", hint: "AI en filters kunnen veel veranderen." },
+      { question: "Een app vraagt veel toestemming. Wat is slim?", answers: ["Alles direct toestaan.", "Kijken of de toestemming echt nodig is.", "De telefoon uitzetten.", "Alles delen met vrienden."], correct: 1, explanation: "Kijk kritisch naar toestemmingen van apps.", hint: "Niet alles hoeft aan te staan." },
+      { question: "Wat is een goede regel voor online reageren?", answers: ["Typ eerst, denk later.", "Zeg online dingen die je ook echt zou zeggen.", "Boos reageren werkt het best.", "Anoniem mag alles."], correct: 1, explanation: "Wees online respectvol.", hint: "Gedraag je online zoals offline." },
+      { question: "Je krijgt een vriendschapsverzoek van iemand die je niet kent. Wat is slim?", answers: ["Accepteren voor meer volgers.", "Eerst checken wie het is en anders niet accepteren.", "Direct videobellen.", "Altijd ja zeggen."], correct: 1, explanation: "Accepteer onbekenden niet zomaar.", hint: "Ken je die persoon echt?" },
+      { question: "Wat is verstandig bij locatie delen?", answers: ["Altijd aan laten staan.", "Alleen delen als het nodig is.", "Openbaar delen.", "Nooit naar kijken."], correct: 1, explanation: "Deel je locatie alleen bewust.", hint: "Niet iedereen hoeft te weten waar jij bent." },
+      { question: "Je ziet een pijnlijk filmpje van iemand. Wat doe je niet?", answers: ["Verder verspreiden.", "Melden of hulp vragen.", "Stoppen met kijken.", "Erover praten met een volwassene."], correct: 0, explanation: "Doorsturen maakt het erger.", hint: "Wat maakt het probleem groter?" },
+      { question: "Waarom is twee-staps-verificatie handig?", answers: ["Iedereen kan makkelijker inloggen.", "Je account krijgt extra beveiliging.", "Je hebt nooit meer een wachtwoord nodig.", "Je internet wordt sneller."], correct: 1, explanation: "Het geeft extra bescherming aan je account.", hint: "Het gaat om extra veiligheid." },
+      { question: "Wat doe je als je online iets ziet en twijfelt?", answers: ["Gewoon geloven.", "Checken, vergelijken en nadenken.", "Meteen reageren.", "Alleen gokken."], correct: 1, explanation: "Twijfel vraagt om checken.", hint: "Twijfel = eerst controleren." },
+      { question: "Wat kan een gevolg zijn van dom iets online posten?", answers: ["Geen gevolg.", "Het kan later terugkomen bij school of werk.", "Het verdwijnt altijd snel.", "Alleen jij ziet het."], correct: 1, explanation: "Online berichten kunnen lang blijven bestaan.", hint: "Online verdwijnt niet altijd." },
+      { question: "Wat doe je met een onbekende QR-code?", answers: ["Direct scannen.", "Eerst nadenken of de bron te vertrouwen is.", "Naar iedereen sturen.", "Altijd opslaan."], correct: 1, explanation: "Ook QR-codes kunnen onveilig zijn.", hint: "Vertrouw je de afzender?" },
+      { question: "Wat is een deepfake?", answers: ["Een nepbeeld of nepvideo die echt lijkt.", "Een veilige download.", "Een sterk wachtwoord.", "Een soort camera."], correct: 0, explanation: "Een deepfake lijkt echt, maar is nep.", hint: "Het gaat om beeld of video." },
+      { question: "Wat is de beste regel voor mediawijs zijn?", answers: ["Alles geloven.", "Snel delen is altijd goed.", "Nadenken voordat je klikt, deelt of post.", "Online ben je nooit verantwoordelijk."], correct: 2, explanation: "Eerst nadenken, dan doen.", hint: "Denk voor je klikt." }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let keys = 0;
+    let answered = false;
+    let player = "Leerling";
+    let timeLeft = 900;
+    let timerInterval = null;
+    let soundOn = true;
+
+    function startGame() {
+      const nameInput = document.getElementById('playerName').value.trim();
+      player = nameInput || 'Leerling';
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      startTimer();
+      renderQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          playTone('bad');
+          alert('De tijd is om. Probeer het opnieuw.');
+          resetGame();
+        }
+      }, 1000);
+      updateTimer();
+    }
+
+    function updateTimer() {
+      const min = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const sec = String(timeLeft % 60).padStart(2, '0');
+      document.getElementById('timerText').textContent = `${min}:${sec}`;
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestion];
+      answered = false;
+      document.getElementById('progressText').textContent = `${currentQuestion + 1} / ${questions.length}`;
+      document.getElementById('scoreText').textContent = score;
+      document.getElementById('keysText').textContent = keys;
+      document.getElementById('questionTitle').textContent = `Vraag ${currentQuestion + 1}`;
+      document.getElementById('questionText').textContent = q.question;
+      document.getElementById('levelText').textContent = `${Math.floor(currentQuestion / 5) + 1} / 4`;
+
+      const feedback = document.getElementById('feedbackBox');
+      feedback.className = 'feedback hidden';
+      feedback.textContent = '';
+      document.getElementById('nextBtn').classList.add('hidden');
+
+      const container = document.getElementById('answersContainer');
+      container.innerHTML = '';
+
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = answer;
+        btn.onclick = () => selectAnswer(index, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(index, btn) {
+      if (answered) return;
+      answered = true;
+      const q = questions[currentQuestion];
+      const buttons = document.querySelectorAll('.answer-btn');
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correct) b.classList.add('correct');
+      });
+
+      const feedback = document.getElementById('feedbackBox');
+      feedback.classList.remove('hidden');
+
+      if (index === q.correct) {
+        score++;
+        keys++;
+        btn.classList.add('correct');
+        feedback.className = 'feedback good';
+        feedback.textContent = `Goed. ${q.explanation}`;
+        playTone('good');
+      } else {
+        btn.classList.add('wrong');
+        feedback.className = 'feedback bad';
+        feedback.textContent = `Niet goed. ${q.explanation}`;
+        playTone('bad');
+      }
+
+      document.getElementById('scoreText').textContent = score;
+      document.getElementById('keysText').textContent = keys;
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion > 0 && currentQuestion % 5 === 0 && currentQuestion < questions.length) {
+        openLevelScreen();
+        return;
+      }
+      if (currentQuestion < questions.length) {
+        renderQuestion();
+      } else {
+        document.getElementById('gameScreen').classList.add('hidden');
+        document.getElementById('challengeScreen').classList.remove('hidden');
+      }
+    }
+
+    function openLevelScreen() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('levelScreen').classList.remove('hidden');
+      const level = currentQuestion / 5;
+      document.getElementById('levelTitle').textContent = `Slot ${level} geopend`;
+      document.getElementById('levelMessage').textContent = `Goed gedaan, ${player}. Je hebt level ${level} gehaald. Nog even volhouden.`;
+      document.getElementById(`lock${level}`).classList.add('open');
+      playTone('level');
+    }
+
+    function continueAfterLevel() {
+      document.getElementById('levelScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function showHint() {
+      const q = questions[currentQuestion];
+      const feedback = document.getElementById('feedbackBox');
+      feedback.className = 'feedback info';
+      feedback.textContent = `Hint: ${q.hint}`;
+      feedback.classList.remove('hidden');
+      playTone('hint');
+    }
+
+    function checkChallenge() {
+      const input = document.getElementById('challengeInput').value.trim();
+      const feedback = document.getElementById('challengeFeedback');
+      const correctCode = '2468';
+
+      feedback.classList.remove('hidden');
+
+      if (input === correctCode) {
+        clearInterval(timerInterval);
+        document.getElementById('challengeScreen').classList.add('hidden');
+        document.getElementById('endScreen').classList.remove('hidden');
+        document.getElementById('finalName').textContent = player;
+        document.getElementById('certificateName').textContent = player;
+        document.getElementById('finalScore').textContent = `${score} / ${questions.length}`;
+        document.getElementById('finalKeys').textContent = keys;
+        document.getElementById('finalCode').textContent = `MEDIA-${correctCode}`;
+        document.getElementById('finalTime').textContent = document.getElementById('timerText').textContent;
+        document.getElementById('lock4').classList.add('open');
+        playTone('win');
+      } else {
+        feedback.className = 'feedback bad';
+        feedback.textContent = 'Nog niet goed. Kies alleen de veilige situaties.';
+        playTone('bad');
+      }
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? 'Geluid: aan' : 'Geluid: uit';
+    }
+
+    function playTone(type) {
+      if (!soundOn) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      const ctx = new AudioContextClass();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      let freq = 440;
+      let duration = 0.15;
+
+      if (type === 'good') freq = 660;
+      if (type === 'bad') freq = 220;
+      if (type === 'hint') freq = 520;
+      if (type === 'level') freq = 760;
+      if (type === 'win') { freq = 880; duration = 0.3; }
+
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.05, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function resetGame() {
+      clearInterval(timerInterval);
+      currentQuestion = 0;
+      score = 0;
+      keys = 0;
+      answered = false;
+      timeLeft = 900;
+      document.getElementById('startScreen').classList.remove('hidden');
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('levelScreen').classList.add('hidden');
+      document.getElementById('challengeScreen').classList.add('hidden');
+      document.getElementById('endScreen').classList.add('hidden');
+      document.getElementById('challengeInput').value = '';
+      document.getElementById('challengeFeedback').className = 'feedback hidden';
+      document.getElementById('challengeFeedback').textContent = '';
+      ['lock1','lock2','lock3','lock4'].forEach(id => document.getElementById(id).classList.remove('open'));
+      updateTimer();
+    }
+  </script>
+</body>
+</html>
